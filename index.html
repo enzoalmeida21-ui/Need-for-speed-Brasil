@@ -1,48 +1,124 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brasil Races - Arrancada Mecânica</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container-jogo" id="container-jogo">
+    <!-- Cabeçalho com informações da corrida e botões de acessibilidade -->
+    <header class="cabecalho-jogo">
+      <div class="titulo-area">
+        <h1>Brasil Races</h1>
+        <span class="subtitulo">Engenharia Mecânica • Câmbio e Rotação</span>
       </div>
-    </div>
 
-    <script src="game.js"></script>
-  </body>
+      <div class="status-topo">
+        <div class="etiqueta-info" id="info-corrida">Corrida 1/6</div>
+        <div class="etiqueta-info" id="info-pontos">0 pts</div>
+        <button type="button" class="botao-icone" id="botao-tema" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+          Tema
+        </button>
+      </div>
+    </header>
+
+    <!-- Área principal da pista 2D em estilo pixelado -->
+    <section class="area-pista" aria-label="Pista de arrancada">
+      <canvas id="tela-jogo" width="800" height="300"></canvas>
+
+      <!-- Mensagem educativa curta sobre mecânica após cada ação ou corrida -->
+      <div class="faixa-feedback" id="mensagem-feedback" role="status" aria-live="polite">
+        Engate a 1ª marcha (tecla 1) e acelere (seta para cima) na largada!
+      </div>
+
+      <!-- Sobreposição de início, fim de corrida ou fim de jogo -->
+      <div class="sobreposicao" id="tela-sobreposicao">
+        <div class="cartao-sobreposicao">
+          <h2 id="titulo-sobreposicao">Brasil Races</h2>
+          <p id="texto-sobreposicao">
+            Domine a relação entre motor e câmbio! Troque as marchas (1 a 5) na
+            <strong>faixa verde</strong> do conta-giros para ganhar impulso sem estourar o motor.
+          </p>
+          <ul class="lista-controles">
+            <li><strong>Seta ↑ / ↓:</strong> Acelerar e Frear</li>
+            <li><strong>Números 1 a 5 (ou Num Lock):</strong> Engatar marchas</li>
+            <li><strong>Espaço:</strong> Acionar Nitro (limitado)</li>
+          </ul>
+          <button type="button" class="botao-principal" id="botao-acao-principal">
+            Iniciar Corrida 1
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel de instrumentos do carro -->
+    <section class="painel-instrumentos" aria-label="Painel do carro">
+      <div class="bloco-rpm">
+        <div class="rotulo-instrumento">
+          <span>Conta-giros (RPM)</span>
+          <strong id="valor-rpm">1000 RPM</strong>
+        </div>
+        <div class="barra-rpm-fundo">
+          <div class="zona-verde" title="Faixa ideal de troca de marcha"></div>
+          <div class="zona-vermelha" title="Perigo de corte de giro e quebra do motor"></div>
+          <div class="barra-rpm-preenchimento" id="barra-rpm"></div>
+        </div>
+        <div class="legenda-rpm">
+          <span>Baixo</span>
+          <span class="texto-verde">Troca Ideal (70% - 88%)</span>
+          <span class="texto-vermelho">Corte de Giro!</span>
+        </div>
+      </div>
+
+      <div class="mostradores-numericos">
+        <div class="caixa-mostrador">
+          <span class="rotulo-pequeno">Velocidade</span>
+          <strong class="valor-grande" id="valor-velocidade">0</strong>
+          <span class="unidade">km/h</span>
+        </div>
+
+        <div class="caixa-mostrador destaque-marcha">
+          <span class="rotulo-pequeno">Marcha</span>
+          <strong class="valor-grande" id="valor-marcha">N</strong>
+          <span class="unidade">Manual</span>
+        </div>
+
+        <div class="caixa-mostrador">
+          <span class="rotulo-pequeno">Nitro</span>
+          <div class="barra-nitro-fundo">
+            <div class="barra-nitro-preenchimento" id="barra-nitro"></div>
+          </div>
+          <span class="unidade" id="valor-nitro">100%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controles táteis para celular e cliques no computador (mínimo 44px) -->
+    <section class="controles-tela" aria-label="Controles do veículo">
+      <div class="grupo-pedais">
+        <button type="button" class="botao-controle botao-freio" id="btn-freio">
+          Freio (↓)
+        </button>
+        <button type="button" class="botao-controle botao-acelerador" id="btn-acelerar">
+          Acelerar (↑)
+        </button>
+        <button type="button" class="botao-controle botao-nitro" id="btn-nitro">
+          Nitro (Espaço)
+        </button>
+      </div>
+
+      <div class="grupo-marchas" role="group" aria-label="Câmbio de 1 a 5">
+        <button type="button" class="botao-marcha" data-marcha="1">1</button>
+        <button type="button" class="botao-marcha" data-marcha="2">2</button>
+        <button type="button" class="botao-marcha" data-marcha="3">3</button>
+        <button type="button" class="botao-marcha" data-marcha="4">4</button>
+        <button type="button" class="botao-marcha" data-marcha="5">5</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>

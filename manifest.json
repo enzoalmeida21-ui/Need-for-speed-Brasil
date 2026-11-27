@@ -1,16 +1,16 @@
 {
-  "slug": "meu-jogo",
-  "title": "Nome do meu jogo",
-  "author": "Seu nome",
-  "authorClass": "Sua turma",
-  "discipline": "Matemática",
-  "grades": ["6º", "7º"],
-  "tags": ["palavra-chave", "outra-palavra"],
-  "description": "Uma frase curta que explica o que o jogo ensina.",
-  "instructions": "Como jogar, em uma ou duas frases.",
-  "duration": 5,
+  "slug": "brasil-races",
+  "title": "Brasil Races",
+  "author": "Enzo Theodoro (nº 43)",
+  "authorClass": "9B",
+  "discipline": "Ciências",
+  "grades": ["8º ano", "9º ano"],
+  "tags": ["mecânica", "velocidade", "aceleração", "câmbio", "corrida"],
+  "description": "Jogo 2D pixelado de arrancada noturna que ensina na prática como funcionam a relação de marchas, o torque e a rotação (RPM) de um motor automotivo.",
+  "instructions": "Use a seta para cima para acelerar, seta para baixo para frear, números de 1 a 5 (ou Num Lock) para engatar as marchas na faixa verde do painel e Espaço para acionar o nitro limitado.",
+  "duration": "3 min",
   "version": "1.0.0",
   "entry": "index.html",
   "cover": "cover.svg",
-  "createdAt": "2026-11-02"
+  "createdAt": "2026-11-27"
 }
